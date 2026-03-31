@@ -1,0 +1,17 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Worker: Generate Types (wrangler types)",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"types"
+			],
+			"group": "build",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

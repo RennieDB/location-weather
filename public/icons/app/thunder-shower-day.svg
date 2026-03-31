@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Thunder shower day">
+  <path d="M22 24a10 10 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  <path d="M32 10v6M20 14l4 4M44 14l-4 4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  <path d="M20 36h28a9 9 0 0 0 0-18 13 13 0 0 0-25-4A9 9 0 0 0 20 36z" fill="none" stroke="currentColor" stroke-width="4"/>
+  <path d="M30 40l-6 12h8l-4 10 12-18h-8l4-8z" fill="currentColor"/>
+</svg>

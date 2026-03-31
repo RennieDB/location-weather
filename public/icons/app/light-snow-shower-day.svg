@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Light snow shower day">
+  <path d="M22 24a10 10 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  <path d="M32 10v6M20 14l4 4M44 14l-4 4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  <path d="M20 36h28a9 9 0 0 0 0-18 13 13 0 0 0-25-4A9 9 0 0 0 20 36z" fill="none" stroke="currentColor" stroke-width="4"/>
+  <path d="M28 48l-2 2m2-2l2 2m-2-2v-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  <path d="M40 48l-2 2m2-2l2 2m-2-2v-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+</svg>

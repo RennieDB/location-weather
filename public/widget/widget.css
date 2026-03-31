@@ -1,0 +1,618 @@
+:root {
+  /*
+    Host override API:
+    The embedding page can set any of these CSS variables on the <iframe> element (or inherited styles)
+    and the widget will pick them up.
+
+    Example on host page:
+      <iframe
+        src="/widget/?lat=...&lon=..."
+        style="--lw-bg:#0b1020; --lw-panel:rgba(255,255,255,.06); --lw-text:#eef2ff; --lw-muted:rgba(238,242,255,.7); --lw-border:rgba(238,242,255,.12)"
+      ></iframe>
+
+    Defaults below are LIGHT theme to increase icon contrast.
+  */
+  --lw-bg: #f6f8ff;
+  --lw-panel: rgba(255, 255, 255, 0.92);
+  --lw-text: #0b1020;
+  --lw-muted: rgba(11, 16, 32, 0.70);
+  --lw-border: rgba(11, 16, 32, 0.12);
+
+  /* Back-compat internal tokens */
+  --bg: var(--lw-bg);
+  --panel: var(--lw-panel);
+  --text: var(--lw-text);
+  --muted: var(--lw-muted);
+  --border: var(--lw-border);
+  --daily-summary-row-h: 72px;
+}
+
+/* If host doesn't provide overrides, follow user preference for dark scheme */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --lw-bg: #0b1020;
+    --lw-panel: rgba(255, 255, 255, 0.06);
+    --lw-text: #eef2ff;
+    --lw-muted: rgba(238, 242, 255, 0.70);
+    --lw-border: rgba(238, 242, 255, 0.12);
+  }
+
+  /* Improve contrast for black-stroked SVGs used via <img> */
+  img.icon,
+  img.nIcon,
+  img.dIcon {
+    filter: invert(1) brightness(1.1) contrast(1.05);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+    "Segoe UI Emoji";
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  padding: 16px;
+  max-width: 960px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.subtitle {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.updated {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.attribution {
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.attribution:hover {
+  text-decoration: underline;
+}
+
+.section {
+  margin-top: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.sectionTitle {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.now {
+  overflow: hidden;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  padding-bottom: 6px;
+}
+
+/* NOW (legend + columns like Daily) */
+.nowGrid {
+  --legend-w: 140px;
+  --now-hours: 6;
+  --now-summary-h: 58px;
+  --now-col-min: 80px;
+
+  display: grid;
+
+  /* legend + N hour columns */
+  grid-template-columns: var(--legend-w) repeat(var(--now-hours), minmax(var(--now-col-min), 1fr));
+
+  /* gap between columns, no gap between rows */
+  column-gap: 8px;
+  row-gap: 0;
+
+  align-items: stretch;
+
+  width: 100%;
+  max-width: none;
+}
+
+/* Formatting like cards */
+/* Apply the card background/borders to each grid cell */
+.nowGrid>.nhead,
+.nowGrid>.nrowLabel,
+.nowGrid>.ncell {
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  overflow: hidden;
+}
+
+/* Top row gets the top border + rounded corners */
+.nowGrid>.cellTop {
+  border-top: 1px solid var(--border);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+/* Bottom row gets the bottom border + rounded corners */
+.nowGrid>.cellBottom {
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+/* Reuse your existing padding + alignment */
+.nowGrid>.nhead {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  text-align: center;
+}
+
+.nowGrid>.nrowLabel,
+.nowGrid>.ncell {
+  border-bottom: 0;
+  min-height: 0;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nowGrid>.nrowLabel {
+  justify-content: flex-start;
+}
+
+/* NOTE:
+   With the current DOM (each hour is its own stacked 'card'), CSS cannot automatically make
+   Temp/Wind/Precip rows in *all* cards take the height of the tallest wrapped row across cards
+   without either:
+   - using fixed/min heights for those rows, or
+   - restructuring the markup so each row becomes a shared grid row in a single parent grid,
+   - or measuring and syncing heights in JS.
+*/
+
+.nhead,
+.nrowLabel,
+.ncell {
+  height: 100%;
+}
+
+.nhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nrowLabel,
+.ncell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nrowLabel {
+  justify-content: flex-start;
+}
+
+.nlegend { grid-column: 1; }
+
+.nlegend,
+.ncol {
+  min-width: 0;
+}
+
+.nlegend {
+  width: var(--legend-w);
+  min-width: var(--legend-w);
+  max-width: var(--legend-w);
+}
+
+.ncol {
+  width: 100%;
+}
+
+.nlegend,
+.ncol {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  overflow: hidden;
+}
+
+.nhead {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  text-align: center;
+}
+
+.nrowLabel,
+.ncell {
+  /* Compact: no internal divider lines */
+  border-bottom: 0;
+  min-height: 0;
+  padding: 6px 10px;
+}
+
+.nrowLabel {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+}
+
+.ncell {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nTime {
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.nIcon {
+  width: 22px;
+  height: 22px;
+}
+
+.nSummary {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.nSummaryText {
+  font-size: 12px;
+  line-height: 1.15;
+}
+
+.nValue {
+  font-size: 12px;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Legend summary row: include an icon placeholder so it aligns with data columns */
+.nrowLabelSummary {
+  padding: 6px 10px;
+}
+
+/* Row alignment: force the Summary row to be the same height everywhere */
+.nrowLabelSummary,
+.ncellSummary {
+  height: var(--now-summary-h);
+  min-height: var(--now-summary-h);
+}
+
+.ncellSummary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nSummaryLegend {
+  width: 100%;
+  justify-items: center;
+  text-align: center;
+}
+
+.daily {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dailyGrid {
+  --legend-w: 140px;
+  --col-min: 110px;
+  --col-max: 140px;
+  --col-ideal: 14vw;
+  --daily-gap: 8px;
+
+  display: grid;
+
+  /* legend + N day columns (no wrapping to a new line of days) */
+  grid-template-columns: var(--legend-w) repeat(var(--days), clamp(var(--col-min), var(--col-ideal), var(--col-max)));
+
+  /* keep the “card” feel: gap between columns, no gap between rows */
+  column-gap: var(--daily-gap);
+  row-gap: 0;
+
+  align-items: stretch;
+
+  /* allow horizontal scroll when total min widths exceed viewport */
+  width: max-content;
+  min-width: 100%;
+
+  padding-bottom: 2px;
+}
+/* Card like formatting */
+.dailyGrid>.dhead,
+.dailyGrid>.drowLabel,
+.dailyGrid>.dcell {
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  overflow: hidden;
+}
+
+.dailyGrid>.cellTop {
+  border-top: 1px solid var(--border);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.dailyGrid>.cellBottom {
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.dlegend,
+.dcol {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  overflow: hidden;
+}
+
+.dlegend {
+  width: var(--legend-w);
+  min-width: var(--legend-w);
+  max-width: var(--legend-w);
+}
+
+.dhead {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  text-align: center;
+}
+
+.dheadTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dDay {
+  font-size: 13px;
+}
+
+.dlegendTitle {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  display: block;
+  text-align: left;
+}
+
+.drowLabel {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+/* The Summary row is taller due to icon+text; match legend row height for alignment */
+.dlegend .drowLabel:first-of-type {
+  min-height: 64px;
+}
+
+/* Legend Summary row: match the data cell structure so heights align */
+.drowLabelSummary {
+  padding: 10px;
+  min-height: var(--daily-summary-row-h);
+}
+
+.dSummaryLegend {
+  width: auto;
+  justify-items: center;
+  text-align: center;
+}
+
+/* Ensure the summary-row selectors still apply after adding a special class */
+.dlegend .drowLabel:nth-of-type(1) {
+  min-height: var(--daily-summary-row-h);
+}
+
+.dheadDay .dheadTop {
+  justify-content: center;
+  text-align: center;
+}
+
+.dailyGrid>.dcell {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dIcon {
+  width: 30px;
+  height: 30px;
+}
+
+.dSummary {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  align-items: center;
+  justify-items: start;
+}
+
+.dSummaryStack {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.dSummaryText {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.dValue {
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dNight {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Ensure the Summary row height matches between legend and data columns */
+.dlegend .drowLabel:nth-of-type(1) {
+  min-height: var(--daily-summary-row-h);
+}
+
+.dcol .dcell:nth-of-type(1) {
+  min-height: var(--daily-summary-row-h);
+}
+
+/* Keep the legend readable on small widths */
+@media (max-width: 420px) {
+  .nowGrid {
+    --legend-w: 130px;
+    --now-col-min: 80px;
+  }
+
+  .dailyGrid {
+    --legend-w: 130px;
+    --col-min: 110px;
+    --col-max: 140px;
+    --daily-gap: 8px;
+  }
+}
+
+/* Collapsible (used for Hourly) */
+.collapsible {
+  border: none;
+}
+
+.collapsibleSummary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.collapsibleSummary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsibleSummary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1em;
+  margin-right: 6px;
+  transform: translateY(-1px);
+}
+
+details[open] > .collapsibleSummary::before {
+  content: "▾";
+}
+
+.hourly {
+  /* Horizontal scroll still allowed for narrow viewports; add vertical scroll with fixed viewport height */
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-height: 320px; /* header + ~5 compact rows */
+}
+
+/* Make hourly rows a bit more compact */
+.hourly table { font-size: 12.5px; }
+.hourly thead th,
+.hourly tbody td { padding: 8px 10px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+}
+
+tbody td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.error {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 100, 100, 0.35);
+  background: rgba(255, 100, 100, 0.10);
+  color: #ffd6d6;
+}

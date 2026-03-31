@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Location Weather</title>
+    <link rel="stylesheet" href="/widget/widget.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div>
+          <h1 id="locationTitle" class="title">Weather</h1>
+          <div id="locationSubtitle" class="subtitle"></div>
+        </div>
+        <div id="updatedAt" class="updated"></div>
+      </header>
+
+      <section class="section">
+        <h2 class="sectionTitle">Now</h2>
+        <div id="now" class="now"></div>
+      </section>
+
+      <section class="section">
+        <!-- Daily header removed to give more display room -->
+        <h2 class="sectionTitle" style="display:none">Daily</h2>
+        <div id="daily" class="daily"></div>
+      </section>
+
+      <section class="section">
+        <details class="collapsible" id="hourlyDetails">
+          <summary class="collapsibleSummary">Hourly</summary>
+          <div id="hourly" class="hourly"></div>
+        </details>
+      </section>
+
+      <section id="error" class="error" hidden></section>
+    </main>
+
+    <script type="module" src="/widget/widget.js"></script>
+  </body>
+</html>

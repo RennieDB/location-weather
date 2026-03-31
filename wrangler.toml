@@ -1,0 +1,15 @@
+name = "location-weather"
+main = "src/index.ts"
+compatibility_date = "2026-03-23"
+
+# Serve static assets for the embeddable iframe widget.
+assets = { directory = "public" }
+
+# Cache (1h) stored in KV.
+kv_namespaces = [
+  { binding = "FORECAST_CACHE", id = "e7bf5d2c4fc24e66a93eb143a665ecf0", preview_id = "bd0c6a1481144091a26538f104bb0080" }
+]
+
+[vars]
+# Optional: base URL override for tests/mocking
+METOFFICE_BASE_URL = "https://data.hub.api.metoffice.gov.uk"
