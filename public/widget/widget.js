@@ -46,25 +46,66 @@ function fmt(n, suffix = "") {
   return n == null ? "–" : `${n}${suffix}`;
 }
 
-async function load() {  const params = new URLSearchParams(location.search);
+async function load() {
+  const params = new URLSearchParams(location.search);
 
   // ── Theme via query params ──────────────────────────────────────────────────
-  // The host page can pass resolved colour values as query params because CSS
-  // custom properties on an <iframe> element do NOT cross the iframe boundary.
-  // Supported params: bg, panel, text, muted, border
-  // Values must be concrete CSS colour values (hex, rgb/rgba, named colours).
-  // Example src suffix: &bg=%23f5f7fa&text=%231a2a4a
-  const themeMap = {
+  // CSS custom properties on an <iframe> element do NOT cross the iframe
+  // boundary, so colours must be passed as URL query parameters instead.
+  //
+  // ?theme=light|dark   — applies built-in colour defaults for that scheme and
+  //                       sets data-theme on <html> to drive icon inversion.
+  //                       Individual colour params (below) override the defaults.
+  //
+  // ?bg=    ?panel=    ?text=    ?muted=    ?border=
+  //         — concrete CSS colour values (hex, rgb/rgba, named).
+  //           May be used with or without ?theme.
+  //           Without ?theme the prefers-color-scheme media query handles auto
+  //           icon inversion; with ?theme it is always explicit.
+  //
+  // Built-in palette defaults (same values as widget.css :root / dark media query)
+  const LIGHT_DEFAULTS = {
+    "--lw-bg":     "#f6f8ff",
+    "--lw-panel":  "rgba(255,255,255,0.92)",
+    "--lw-text":   "#0b1020",
+    "--lw-muted":  "rgba(11,16,32,0.70)",
+    "--lw-border": "rgba(11,16,32,0.12)",
+  };
+  const DARK_DEFAULTS = {
+    "--lw-bg":     "#0b1020",
+    "--lw-panel":  "rgba(255,255,255,0.06)",
+    "--lw-text":   "#eef2ff",
+    "--lw-muted":  "rgba(238,242,255,0.70)",
+    "--lw-border": "rgba(238,242,255,0.12)",
+  };
+
+  const theme = (params.get("theme") || "").toLowerCase();
+  const root = document.documentElement;
+
+  if (theme === "dark" || theme === "light") {
+    // Apply the built-in palette first so individual params can override selectively
+    const defaults = theme === "dark" ? DARK_DEFAULTS : LIGHT_DEFAULTS;
+    for (const [cssVar, val] of Object.entries(defaults)) {
+      root.style.setProperty(cssVar, val);
+    }
+    // Mark the theme explicitly so CSS can drive icon inversion without relying
+    // on prefers-color-scheme (which reflects OS preference, not the param).
+    root.dataset.theme = theme;
+  }
+  // No ?theme → leave :root CSS defaults + prefers-color-scheme media query in charge.
+
+  // Individual colour overrides (applied after theme defaults so they win)
+  const colourParams = {
     bg:     "--lw-bg",
     panel:  "--lw-panel",
     text:   "--lw-text",
     muted:  "--lw-muted",
     border: "--lw-border",
   };
-  for (const [param, cssVar] of Object.entries(themeMap)) {
+  for (const [param, cssVar] of Object.entries(colourParams)) {
     const val = params.get(param);
     if (val) {
-      document.documentElement.style.setProperty(cssVar, val);
+      root.style.setProperty(cssVar, val);
     }
   }
   // ───────────────────────────────────────────────────────────────────────────

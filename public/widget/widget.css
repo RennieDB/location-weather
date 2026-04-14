@@ -27,9 +27,11 @@
   --daily-summary-row-h: 72px;
 }
 
-/* If host doesn't provide overrides, follow user preference for dark scheme */
+/* ── Auto dark mode: only when no explicit ?theme param was given ── */
+/* When ?theme=dark|light is passed, widget.js sets data-theme and the rules  */
+/* below take over, so the media query is scoped to :root:not([data-theme]).   */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --lw-bg: #0b1020;
     --lw-panel: rgba(255, 255, 255, 0.06);
     --lw-text: #eef2ff;
@@ -37,12 +39,19 @@
     --lw-border: rgba(238, 242, 255, 0.12);
   }
 
-  /* Improve contrast for black-stroked SVGs used via <img> */
-  img.icon,
-  img.nIcon,
-  img.dIcon {
+  /* Invert black-stroked SVGs when OS is dark AND no explicit theme override */
+  :root:not([data-theme]) img.icon,
+  :root:not([data-theme]) img.nIcon,
+  :root:not([data-theme]) img.dIcon {
     filter: invert(1) brightness(1.1) contrast(1.05);
   }
+}
+
+/* ── Explicit dark theme (set via ?theme=dark query param) ── */
+[data-theme="dark"] img.icon,
+[data-theme="dark"] img.nIcon,
+[data-theme="dark"] img.dIcon {
+  filter: invert(1) brightness(1.1) contrast(1.05);
 }
 
 * { box-sizing: border-box; }

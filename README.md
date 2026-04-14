@@ -14,39 +14,61 @@ The widget is served from `/widget/`.
 
 ### Theme / color inheritance
 
-The widget supports host-driven theming via **URL query parameters** on the `src`. Pass resolved CSS colour values (hex, `rgb()`, `rgba()`, or named colours) for any of the following parameters:
+The widget is themed via **URL query parameters** on the `src`.
 
-| Parameter | Controls | CSS variable applied |
-|-----------|----------|----------------------|
-| `bg`      | Page / widget background | `--lw-bg` |
-| `panel`   | Card / panel background  | `--lw-panel` |
-| `text`    | Primary text colour      | `--lw-text` |
-| `muted`   | Secondary / muted text   | `--lw-muted` |
-| `border`  | Border / divider colour  | `--lw-border` |
+> **Note:** CSS custom properties set on an `<iframe>` element do **not** cross the iframe boundary. Always pass colours as query parameters.
 
-> **Note:** CSS custom properties set on an `<iframe>` element do **not** cross the iframe boundary — they cannot be read inside the iframe's own document. Always pass colours as query parameters instead.
+#### `?theme=light|dark` — quick preset
 
-Values that contain `#` or special characters must be URL-encoded (`#` → `%23`, `,` → `%2C`).
+Applies a complete built-in colour palette and controls icon inversion. Individual colour params (below) can override specific values on top.
 
-Example (light host):
+| Value | Effect |
+|-------|--------|
+| `light` | Light background, dark text, black icons |
+| `dark` | Dark background, light text, white (inverted) icons |
+| *(omitted)* | Widget defaults to light; auto-switches to dark if user's OS is set to dark (`prefers-color-scheme`) |
+
+#### Individual colour overrides
+
+Values must be concrete CSS colour values (hex, `rgb()`, `rgba()`, named). Values containing `#` or `,` must be URL-encoded (`#` → `%23`, `,` → `%2C`).
+
+| Parameter | Controls |
+|-----------|----------|
+| `bg`      | Page / widget background |
+| `panel`   | Card / panel background  |
+| `text`    | Primary text colour      |
+| `muted`   | Secondary / muted text   |
+| `border`  | Border / divider colour  |
+
+#### Examples
+
+Simplest — just use a preset (icons will be correct automatically):
+
+```html
+<!-- Light -->
+<iframe src="https://<your-domain>/widget/?lat=...&lon=...&theme=light" ...></iframe>
+
+<!-- Dark -->
+<iframe src="https://<your-domain>/widget/?lat=...&lon=...&theme=dark" ...></iframe>
+```
+
+Custom colours matching a light host page:
 
 ```html
 <iframe
-  src="https://<your-domain>/widget/?lat=...&lon=...&bg=%23f5f7fa&panel=rgba(0%2C0%2C0%2C.05)&text=%231a2a4a&muted=rgba(26%2C42%2C74%2C.6)&border=rgba(26%2C42%2C74%2C.15)"
+  src="https://<your-domain>/widget/?lat=...&lon=...&theme=light&bg=%23ffffff&panel=rgba(0%2C0%2C0%2C.05)&text=%231a2a4a&muted=rgba(26%2C42%2C74%2C.6)&border=rgba(26%2C42%2C74%2C.15)"
   width="100%" style="border:none; display:block; height:900px;" loading="lazy"
 ></iframe>
 ```
 
-Example (dark host):
+Custom colours matching a dark host page:
 
 ```html
 <iframe
-  src="https://<your-domain>/widget/?lat=...&lon=...&bg=%230b1020&panel=rgba(255%2C255%2C255%2C.06)&text=%23eef2ff&muted=rgba(238%2C242%2C255%2C.7)&border=rgba(238%2C242%2C255%2C.12)"
+  src="https://<your-domain>/widget/?lat=...&lon=...&theme=dark&bg=%230b1020&panel=rgba(255%2C255%2C255%2C.06)&text=%23eef2ff&muted=rgba(238%2C242%2C255%2C.7)&border=rgba(238%2C242%2C255%2C.12)"
   width="100%" style="border:none; display:block; height:900px;" loading="lazy"
 ></iframe>
 ```
-
-If no theme params are provided, the widget defaults to a **light** theme and will automatically switch to a **dark** theme when the user has `prefers-color-scheme: dark`.
 
 ## Setup
 
