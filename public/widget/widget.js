@@ -46,8 +46,28 @@ function fmt(n, suffix = "") {
   return n == null ? "–" : `${n}${suffix}`;
 }
 
-async function load() {
-  const params = new URLSearchParams(location.search);
+async function load() {  const params = new URLSearchParams(location.search);
+
+  // ── Theme via query params ──────────────────────────────────────────────────
+  // The host page can pass resolved colour values as query params because CSS
+  // custom properties on an <iframe> element do NOT cross the iframe boundary.
+  // Supported params: bg, panel, text, muted, border
+  // Values must be concrete CSS colour values (hex, rgb/rgba, named colours).
+  // Example src suffix: &bg=%23f5f7fa&text=%231a2a4a
+  const themeMap = {
+    bg:     "--lw-bg",
+    panel:  "--lw-panel",
+    text:   "--lw-text",
+    muted:  "--lw-muted",
+    border: "--lw-border",
+  };
+  for (const [param, cssVar] of Object.entries(themeMap)) {
+    const val = params.get(param);
+    if (val) {
+      document.documentElement.style.setProperty(cssVar, val);
+    }
+  }
+  // ───────────────────────────────────────────────────────────────────────────
 
   const lat = params.get("lat");
   const lon = params.get("lon");

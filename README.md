@@ -14,30 +14,39 @@ The widget is served from `/widget/`.
 
 ### Theme / color inheritance
 
-The widget supports host-driven theming via CSS variables. The embedding page can set these variables on the `<iframe>` element (inline `style=` or via a CSS rule), and the widget will pick them up:
+The widget supports host-driven theming via **URL query parameters** on the `src`. Pass resolved CSS colour values (hex, `rgb()`, `rgba()`, or named colours) for any of the following parameters:
 
-- `--lw-bg`
-- `--lw-panel`
-- `--lw-text`
-- `--lw-muted`
-- `--lw-border`
+| Parameter | Controls | CSS variable applied |
+|-----------|----------|----------------------|
+| `bg`      | Page / widget background | `--lw-bg` |
+| `panel`   | Card / panel background  | `--lw-panel` |
+| `text`    | Primary text colour      | `--lw-text` |
+| `muted`   | Secondary / muted text   | `--lw-muted` |
+| `border`  | Border / divider colour  | `--lw-border` |
+
+> **Note:** CSS custom properties set on an `<iframe>` element do **not** cross the iframe boundary — they cannot be read inside the iframe's own document. Always pass colours as query parameters instead.
+
+Values that contain `#` or special characters must be URL-encoded (`#` → `%23`, `,` → `%2C`).
+
+Example (light host):
+
+```html
+<iframe
+  src="https://<your-domain>/widget/?lat=...&lon=...&bg=%23f5f7fa&panel=rgba(0%2C0%2C0%2C.05)&text=%231a2a4a&muted=rgba(26%2C42%2C74%2C.6)&border=rgba(26%2C42%2C74%2C.15)"
+  width="100%" style="border:none; display:block; height:900px;" loading="lazy"
+></iframe>
+```
 
 Example (dark host):
 
 ```html
 <iframe
-  src="https://<your-domain>/widget/?lat=...&lon=..."
-  style="
-    --lw-bg:#0b1020;
-    --lw-panel:rgba(255,255,255,.06);
-    --lw-text:#eef2ff;
-    --lw-muted:rgba(238,242,255,.7);
-    --lw-border:rgba(238,242,255,.12);
-  "
+  src="https://<your-domain>/widget/?lat=...&lon=...&bg=%230b1020&panel=rgba(255%2C255%2C255%2C.06)&text=%23eef2ff&muted=rgba(238%2C242%2C255%2C.7)&border=rgba(238%2C242%2C255%2C.12)"
+  width="100%" style="border:none; display:block; height:900px;" loading="lazy"
 ></iframe>
 ```
 
-If the host does not provide overrides, the widget defaults to a light theme for icon contrast and will automatically switch to a dark theme when the user has `prefers-color-scheme: dark`.
+If no theme params are provided, the widget defaults to a **light** theme and will automatically switch to a **dark** theme when the user has `prefers-color-scheme: dark`.
 
 ## Setup
 
