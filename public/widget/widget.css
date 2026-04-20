@@ -140,7 +140,6 @@ body {
 /* NOW (legend + columns like Daily) */
 .nowGrid {
   --legend-w: 140px;
-  --now-hours: 6;
   --now-summary-h: 58px;
   --now-col-min: 80px;
 
@@ -154,9 +153,8 @@ body {
   row-gap: 0;
 
   align-items: stretch;
-
-  width: 100%;
-  max-width: none;
+  width: max-content;
+  min-width: 100%;
 }
 
 /* Formatting like cards */

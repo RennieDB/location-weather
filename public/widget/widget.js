@@ -160,10 +160,9 @@ async function load() {
   `;
 
 /* From Here */
-
-  // NOW: show current hour (at/after now) + next 5 hours (ROW-MAJOR GRID)
+  // NOW: show current hour (at/after now) + next 24 hours (ROW-MAJOR GRID)
   const hourlyAll = Array.isArray(data.forecast.hourly) ? data.forecast.hourly : [];
-  const nowLimit = 6;
+  const nowLimit = 25;
 
   const nowMs = Date.now();
   // Round down to the start of the current hour to avoid flicker at HH:xx.
