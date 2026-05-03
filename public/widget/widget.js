@@ -268,7 +268,7 @@ async function load() {
     ${nowTempCells}
 
     <!-- Row 4: Wind -->
-    <div class="nrowLabel" role="rowheader">Wind (Gusts) m/s</div>
+    <div class="nrowLabel" role="rowheader">Wind (Gusts) mph</div>
     ${nowWindCells}
 
     <!-- Row 5: Precip -->

@@ -129,12 +129,11 @@ body {
 
 .now {
   overflow: hidden;
-  max-width: 100%;
-  overflow-x: auto;
+  max-width: 100%;  overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
-  padding-bottom: 6px;
+  padding-bottom: 10px;
 }
 
 /* NOW (legend + columns like Daily) */
