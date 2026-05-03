@@ -221,8 +221,8 @@ async function load() {
   // Row 4: Wind
   const nowWindCells = nowHours
     .map((h) => {
-      const ws = round0(h.wind?.speed);
-      const wg = round0(h.wind?.gust);
+      const ws = round0(h.wind?.speed*2.237);
+      const wg = round0(h.wind?.gust*2.237);
       const dir = fmtDir(h.wind?.direction);
       return `
       <div class="ncell" role="cell">
@@ -322,8 +322,8 @@ async function load() {
 
   const windCells = daily.map((d) => {
     const gust = d.wind?.gust ?? d.wind?.gustSpeed ?? d.midday10MWindGust;
-    const wSpd = round0(d.wind?.speed);
-    const wGst = round0(gust);
+    const wSpd = round0((d.wind?.speed)*2.237);
+    const wGst = round0(gust*2.237);
     const dir = d.wind?.direction ?? "–";
 
     return `
@@ -376,7 +376,7 @@ async function load() {
     ${tempCells}
 
     <!-- Row 4: Wind -->
-    <div class="drowLabel" role="rowheader">Wind (Gusts) (m/s)</div>
+    <div class="drowLabel" role="rowheader">Wind (Gusts) (mph)</div>
     ${windCells}
 
     <!-- Row 5: Precip -->
@@ -420,7 +420,7 @@ async function load() {
           <th>Summary</th>
           <th>Temp</th>
           <th>Feels</th>
-          <th>Wind (Gusts) m/s</th>
+          <th>Wind (Gusts) mph</th>
           <th>Precip (rate mm/hr)</th>
         </tr>
       </thead>
@@ -429,8 +429,8 @@ async function load() {
           .map((h) => {
             const t = round0(h.temperature);
             const f = round0(h.feelsLike);
-            const ws = round0(h.wind?.speed);
-            const wg = round0(h.wind?.gust);
+            const ws = round0(h.wind?.speed*2.237);
+            const wg = round0(h.wind?.gust*2.237);
             const p = round0(h.precipitation?.probability);
 
             // Back/forward compat: accept either the new rate field or older amount field.
