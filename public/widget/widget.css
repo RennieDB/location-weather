@@ -176,6 +176,7 @@ body {
 
 /* Bottom row gets the bottom border + rounded corners */
 .nowGrid>.cellBottom {
+  border-bottom: 1px solid var(--border) !important;
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
 }
@@ -392,6 +393,7 @@ body {
 }
 
 .dailyGrid>.cellBottom {
+  border-bottom: 1px solid var(--border) !important;
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
 }
